@@ -1,9 +1,9 @@
 # yaml-language-server: $schema=/usr/share/ypkg/schema/schema.json
 name       : brave-origin
-version    : 1.93.135
-release    : 7
+version    : 1.101.68
+release    : 10
 source     :
-    - https://github.com/brave/brave-browser/releases/download/v1.93.135/brave-origin_1.93.135_amd64.deb : 19170c74d632001777cc6c47e21cbe1925d5b3935ee4e5977b97d646d07d8fef
+    - https://github.com/brave/brave-browser/releases/download/v1.101.68/brave-origin_1.101.68_amd64.deb : aa5b7f432e1584df906a6161a3146b307337cd108d0a364e1c1afa2ad00c86cf
 homepage   : https://brave.com/origin/linux/
 license    :
     - GPL-2.0-or-later
