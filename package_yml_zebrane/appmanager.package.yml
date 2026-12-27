@@ -1,9 +1,9 @@
-# yaml-language-server: $schema=/usr/share/ypkg/schema/schema.json
 name       : appmanager
-version    : 3.6.5
-release    : 1
+version    : 4.0.2
+release    : 3
 source     :
-    - https://github.com/kem-a/AppManager/archive/refs/tags/v3.6.5.tar.gz : cb08b3cc48105b7b5518e5777a698da4543ed4983fac5a6cb82d61ac0507aa9c
+    - https://github.com/kem-a/AppManager/archive/refs/tags/v4.0.2.tar.gz : 7573eab08c6ceeb76b63851db7241f8d71217fccdbc27d2ad130c4d15cee1024
+    - https://github.com/mhx/dwarfs/releases/download/v0.15.8/dwarfs-0.15.8-Linux-x86_64.tar.xz : f5eb34c3e2ac1bfcbe66e15b8a66da20897049b22867d2c193bffedf25cc08ae
 license    : GPL-3.0-or-later
 component  : desktop
 summary    : AppImage manager
@@ -15,17 +15,24 @@ builddeps  :
     - pkgconfig(json-glib-1.0)
     - pkgconfig(gee-0.8)
     - pkgconfig(libsoup-3.0)
+    - pkgconfig(libsecret-1)
+    - pkgconfig(gnutls)
+    - pkgconfig(libseccomp)
+    - pkgconfig(wayland-client)
     - desktop-file-utils
     - vala
     - meson
     - ninja
 rundeps    :
+    - bubblewrap
     - squashfs-tools
+    - squashfuse
+    - xdg-dbus-proxy
 setup      : |
-    %meson_configure -Dbundle_unsquashfs=false -Dbundle_dwarfs=false -Dbundle_zsync=false
+    %meson_configure -Dbundle_unsquashfs=false -Dbundle_zsync=false -Dbundle_squashfuse=false
+    cp $sources/dwarfs-0.15.8-Linux-x86_64.tar.xz solusBuildDir/
 build      : |
     %ninja_build
 install    : |
     %ninja_install
     %install_license LICENSE
-
