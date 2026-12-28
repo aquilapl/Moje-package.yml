@@ -1,0 +1,110 @@
+name       : tauon
+version    : 15.2.0
+release    : 1
+source     :
+    - https://github.com/Taiko2k/Tauon/archive/refs/tags/v15.2.0.tar.gz : b9dbc4ed942080562b2d6b0edd9c67fb9932d1b534dd61a8152fad433d728812
+    - https://github.com/mborgerding/kissfft/archive/f5f2a3b2f2cd02bf80639adb12cbeed125bdf420.tar.gz : 8e395a3c5f9e2b4a2cb91b888b243356b8fa5b90ad84ea415836a535744cdd3b
+    - https://github.com/mackron/miniaudio/archive/4a5b74bef029b3592c54b6048650ee5f972c1a48.tar.gz : aacb63f571608210e69c5562eb8a9e3d1cb936bdee7a2eb8ffbc40f63888d8e8
+    - https://github.com/libgme/game-music-emu/archive/refs/tags/0.6.6.tar.gz : 26cc300d0259b694fa228502a51e5cda9c9897d6a82389fb93ce7a261511708d
+    - https://files.pythonhosted.org/packages/4d/67/1f55dfb205d8a4063881618fb7c58ec64f9cc93a83ee4769d7083985cd6c/jxlpy-0.9.5.tar.gz : 2aa766f1bde180ed10df313af2b48833825deeea631be490cb04ac786c021542
+    - https://files.pythonhosted.org/packages/22/ce/4ce38b7f36f4eec77b3d21a5885228bbe8ea6d5ea35ff0876f7889c3bbbd/pypresence-4.6.2.tar.gz : 7e7e93de0e94a42314300ef6d15dd2c44c64ef74b7c749243bc226be2ab90687
+homepage   : https://tauonmusicbox.rocks/
+license    :
+    - GPL-3.0-or-later
+    - LGPL-2.1-or-later # libgme
+    - MIT # jxlpy, pypresence
+component  : multimedia.audio
+summary    : Music player for your local collection
+description: |
+    Tauon is a music player with playlists, gapless playback, streaming service integration and a custom UI.
+builddeps  :
+    - pkgconfig(flac)
+    - pkgconfig(libjxl)
+    - pkgconfig(libmpg123)
+    - pkgconfig(libopenmpt)
+    - pkgconfig(libpipewire-0.3)
+    - pkgconfig(opusfile)
+    - pkgconfig(samplerate)
+    - pkgconfig(sdl3)
+    - pkgconfig(vorbisfile)
+    - pkgconfig(wavpack)
+    - pkgconfig(zlib)
+    - cython
+    - ninja
+    - python-build
+    - python-installer
+    - python-scikit-build-core
+    - python-setuptools
+rundeps    :
+    - chromaprint
+    - ffmpeg
+    - libayatana-appindicator
+    - libnotify
+    - librsvg
+    - mutagen
+    - pychromecast
+    - python-beautifulsoup4
+    - python-cairo
+    - python-gobject
+    - python-musicbrainzngs
+    - python-natsort
+    - python-opengl
+    - python-pillow
+    - python-pylast
+    - python-rapidfuzz
+    - python-requests
+    - python-send2trash
+    - python-setproctitle
+    - python-unidecode
+    - python-watchdog
+    - python-zeroconf
+setup      : |
+    mkdir -p src/phazor/kissfft src/phazor/miniaudio gme jxlpy-src pypresence-src
+    tar xf $sources/f5f2a3b2f2cd02bf80639adb12cbeed125bdf420.tar.gz -C src/phazor/kissfft --strip-components=1
+    tar xf $sources/4a5b74bef029b3592c54b6048650ee5f972c1a48.tar.gz -C src/phazor/miniaudio --strip-components=1
+    tar xf $sources/0.6.6.tar.gz -C gme --strip-components=1
+    tar xf $sources/jxlpy-0.9.5.tar.gz -C jxlpy-src --strip-components=1
+    tar xf $sources/pypresence-4.6.2.tar.gz -C pypresence-src --strip-components=1
+
+    # libgme is not in the Solus repo: build it static and link it into phazor
+    cmake -S gme -B gme/build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=$workdir/gme-root \
+        -DCMAKE_INSTALL_LIBDIR=lib \
+        -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+        -DGME_BUILD_SHARED=OFF \
+        -DGME_BUILD_STATIC=ON \
+        -DGME_BUILD_TESTING=OFF \
+        -DGME_BUILD_EXAMPLES=OFF
+    cmake --build gme/build
+    cmake --install gme/build
+    sed -i -e 's|^libdir=.*|libdir=${prefix}/lib|' \
+           -e 's|^Libs:.*|Libs: -L${libdir} -lgme -lstdc++ -lz -lm|' \
+        gme-root/lib/pkgconfig/libgme.pc
+build      : |
+    export PKG_CONFIG_PATH="$workdir/gme-root/lib/pkgconfig"
+    %pyproject_build
+
+    pushd jxlpy-src
+    %pyproject_build
+    popd
+
+    pushd pypresence-src
+    %pyproject_build
+    popd
+install    : |
+    %pyproject_install
+
+    pushd jxlpy-src
+    %pyproject_install
+    popd
+
+    pushd pypresence-src
+    %pyproject_install
+    popd
+
+    install -Dm644 extra/tauonmb.desktop $installdir/usr/share/applications/tauonmb.desktop
+    install -Dm644 extra/tauonmb.svg $installdir/usr/share/icons/hicolor/scalable/apps/tauonmb.svg
+    install -Dm644 extra/tauonmb-symbolic.svg $installdir/usr/share/icons/hicolor/symbolic/apps/tauonmb-symbolic.svg
+    install -Dm644 extra/com.github.taiko2k.tauonmb.metainfo.xml $installdir/usr/share/metainfo/com.github.taiko2k.tauonmb.metainfo.xml
+    %install_license LICENSE
